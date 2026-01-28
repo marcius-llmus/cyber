@@ -9,7 +9,7 @@ from app.llms.services import LLMService
 from app.patches.enums import PatchProcessorType
 from app.patches.repositories import DiffPatchRepository
 from app.patches.services import DiffPatchService
-from app.patches.tools import PatcherTools
+from app.agents.tools.patch import PatcherTools
 from app.projects.services import ProjectService
 
 

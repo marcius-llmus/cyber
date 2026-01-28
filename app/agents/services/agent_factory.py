@@ -3,13 +3,15 @@ from llama_index.core.tools import BaseTool
 from app.agents.services.agents_context import (
     AgentContextService,  # here we call directly as it is a local
 )
+from app.agents.tools.editor import EditorTools
+from app.agents.tools.filesystem import FilesystemTools
+from app.agents.tools.misc import MiscTools
+from app.agents.tools.patch import PatcherTools
 from app.coder.agent import CoderAgent
-from app.context.tools import FileTools, SearchTools
 from app.core.db import sessionmanager
 from app.core.enums import OperationalMode
 from app.llms.enums import LLMModel
 from app.llms.services import LLMService
-from app.patches.tools import PatcherTools
 from app.sessions.services import SessionService
 from app.settings.schemas import AgentSettingsSnapshot
 
@@ -54,31 +56,39 @@ class AgentFactoryService:
             OperationalMode.ASK,
             OperationalMode.PLANNER,
         ]:
-            search_tools = SearchTools(
+            fs_tools = FilesystemTools(
                 db=sessionmanager,
                 settings_snapshot=settings_snapshot,
                 session_id=session_id,
                 turn_id=turn_id,
             )
-            tools.extend(search_tools.to_tool_list())
+            tools.extend(fs_tools.to_tool_list())
 
-            file_tools = FileTools(
+            misc_tools = MiscTools(
                 db=sessionmanager,
                 settings_snapshot=settings_snapshot,
                 session_id=session_id,
                 turn_id=turn_id,
             )
-            tools.extend(file_tools.to_tool_list())
+            tools.extend(misc_tools.to_tool_list())
 
-        # Write tools (patcher): CODING only
+        # Write/Edit tools: CODING only
         if operational_mode == OperationalMode.CODING:
-            patcher_tools = PatcherTools(
+            editor_tools = EditorTools(
                 db=sessionmanager,
                 settings_snapshot=settings_snapshot,
                 session_id=session_id,
                 turn_id=turn_id,
             )
-            tools.extend(patcher_tools.to_tool_list())
+            tools.extend(editor_tools.to_tool_list())
+
+            patch_tools = PatchTools(
+                db=sessionmanager,
+                settings_snapshot=settings_snapshot,
+                session_id=session_id,
+                turn_id=turn_id,
+            )
+            tools.extend(patch_tools.to_tool_list())
 
         system_prompt = await self.agent_context_service.build_system_prompt(
             session_id,

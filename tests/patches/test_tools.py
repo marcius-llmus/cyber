@@ -4,7 +4,7 @@ import pytest
 
 from app.patches.enums import DiffPatchStatus, PatchProcessorType
 from app.patches.schemas import DiffPatchCreate
-from app.patches.tools import PatcherTools, _build_apply_patch_metadata
+from app.agents.tools.patch import PatcherTools, _build_apply_patch_metadata
 
 
 class TestPatcherToolsToToolList:

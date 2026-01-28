@@ -8,6 +8,7 @@ from llama_index.core.agent.workflow.workflow_events import (
     AgentOutput,
     AgentStream,
 )
+from llama_index.core.workflow import StopEvent
 
 from app.agents.workflows.workflow_events import ToolCall, ToolCallResult
 from app.chat.schemas import Turn
@@ -110,6 +111,7 @@ class MessagingTurnEventHandler:
             ToolCallResult: self._handle_tool_call_result_event,
             AgentInput: self._handle_agent_input_event,
             AgentOutput: self._handle_agent_output_event,
+            StopEvent: self._handle_stop_event,
         }
 
     def get_blocks(self) -> list[dict[str, Any]]:
@@ -183,6 +185,14 @@ class MessagingTurnEventHandler:
             message=f"Agent step completed.{content}", level=LogLevel.INFO
         )
         yield AgentStateEvent(status="")
+
+    async def _handle_stop_event(
+        self, event: StopEvent
+    ) -> AsyncGenerator[CoderEvent, None]:  # noqa
+        """Handle workflow termination. No action needed, just acknowledge the event."""
+        # StopEvent signals the end of the workflow - nothing to emit
+        return
+        yield  # Make this a generator (unreachable but required for type)
 
     async def _build_tool_call_event(self, event: ToolCall) -> ToolCallEvent:
         internal_tool_call_id = event.internal_tool_call_id

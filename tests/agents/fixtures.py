@@ -12,7 +12,7 @@ from app.agents.services.agent_factory import AgentFactoryService
 from app.coder.agent import CoderAgent
 from app.context.services import CodebaseService, RepoMapService, WorkspaceService
 from app.context.tools import FileTools, SearchTools
-from app.patches.tools import PatcherTools
+from app.agents.tools.patch import PatcherTools
 from app.projects.services import ProjectService
 from app.prompts.services import PromptService
 
